@@ -1,8 +1,8 @@
 /* =====================================================================
-   menu.js · Menú general: construye las tarjetas desde modulos.js y abre
-   cada programa en su propio marco (iframe). Los marcos ya abiertos se
-   conservan ocultos, así al cambiar de programa no se pierden los datos.
-   La dirección guarda el programa activo (index.html#transporte).
+menu.js · Menú general: construye las tarjetas desde modulos.js y abre
+cada programa en su propio marco (iframe). Los marcos ya abiertos se
+conservan ocultos, así al cambiar de programa no se pierden los datos.
+La dirección guarda el programa activo (index.html#transporte).
    ===================================================================== */
 (function () {
 'use strict';
@@ -23,12 +23,16 @@ function renderHome() {
         h += '<section class="group"><h2>' + esc(g) + '</h2><div class="cards">';
         MODS.forEach(function (m, k) {
             if (m.grupo !== g) return;
-            h += '<button class="card" data-id="' + esc(m.id) + '"><span class="num">' + (k + 1) + '</span><span class="ico">' + esc(m.icono || '•') + '</span>' +
+            h += '<button class="card" data-id="' + esc(m.id) + '">' + (k < 9 ? '<span class="num" title="Tecla ' + (k + 1) + '">' + (k + 1) + '</span>' : '') + '<span class="ico">' + esc(m.icono || '•') + '</span>' +
                 '<h3>' + esc(m.nombre) + '</h3><p>' + esc(m.descripcion || '') + '</p><span class="folder">' + esc(m.carpeta) + '/</span></button>';
         });
         h += '</div></section>';
     });
     $('groups').innerHTML = h;
+    // Atajos de teclado: solo existen para los programas 1 a 9 (una tecla por programa).
+    var nk = Math.min(MODS.length, 9);
+    $('keys-hint').innerHTML = nk === 0 ? '' : nk === 1 ? 'Atajo: tecla <kbd>1</kbd> en este menú.' :
+        'Atajo: teclas <kbd>1</kbd>–<kbd>' + nk + '</kbd> en este menú, una por programa.';
     document.querySelectorAll('.card').forEach(function (c) { c.onclick = function () { go(c.dataset.id); }; });
 }
 
