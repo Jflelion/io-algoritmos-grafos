@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Método Gráfico · Programación Lineal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <h1>Método Gráfico · Programación Lineal</h1>
+      <span class="tag">Problemas con dos variables de decisión (x, y)</span>
+    </div>
+    <div class="header-right">
+      <a class="header-link" href="pruebas.html" target="_blank" title="Abrir las pruebas automáticas">✓ Pruebas del algoritmo</a>
+      <div class="header-course">Investigación de Operaciones · Ing. de Sistemas y Computación — UTP<br>Docente: Bibiana Patricia Arias Villada · <span id="cartouche-date"></span></div>
+    </div>
+  </header>
+
+  <!-- ================= PANEL IZQUIERDO: MODELO ================= -->
+  <aside class="left">
+    <div class="block">
+      <h2>Función objetivo</h2>
+      <div class="obj-row">
+        <select id="sense" aria-label="Tipo de optimización">
+          <option value="max">Maximizar</option>
+          <option value="min">Minimizar</option>
+        </select>
+      </div>
+      <div class="expr-row">
+        <span class="expr-label">Z =</span>
+        <input type="text" id="c1" inputmode="decimal" aria-label="Coeficiente de x" autocomplete="off">
+        <span class="var">x +</span>
+        <input type="text" id="c2" inputmode="decimal" aria-label="Coeficiente de y" autocomplete="off">
+        <span class="var">y</span>
+      </div>
+    </div>
+
+    <div class="block">
+      <h2>Restricciones</h2>
+      <div id="cons-list"></div>
+      <button class="full" id="btn-add"><span class="tool-icon">+</span> Agregar restricción</button>
+      <div class="hint-line">Admite ≤, ≥ y =. Se acepta coma o punto decimal. La gráfica se actualiza al escribir.</div>
+    </div>
+
+    <div class="block">
+      <h2>Condiciones de signo</h2>
+      <div class="checkbox-row"><input type="checkbox" id="sx" checked><label for="sx">x ≥ 0</label></div>
+      <div class="checkbox-row"><input type="checkbox" id="sy" checked><label for="sy">y ≥ 0</label></div>
+      <div class="hint-line">Si se desmarca una, esa variable queda sin restricción de signo.</div>
+    </div>
+
+    <div class="block">
+      <h2>Modelo</h2>
+      <div class="tool-row">
+        <button class="primary" id="btn-solve"><span class="tool-icon">▶</span> Resolver modelo</button>
+        <button class="danger-btn" id="btn-clear"><span class="tool-icon">⟲</span> Limpiar modelo</button>
+      </div>
+      <label class="field-label spaced" for="example-select">Ejemplos y casos de prueba</label>
+      <div class="inline-form">
+        <select id="example-select"></select>
+        <button id="btn-load">Cargar</button>
+      </div>
+      <div class="tool-row tool-row-spaced">
+        <button id="btn-export"><span class="tool-icon">⭳</span> Descargar modelo (.json)</button>
+        <button id="btn-import"><span class="tool-icon">⭱</span> Cargar modelo (.json)</button>
+        <button id="btn-png"><span class="tool-icon">▣</span> Exportar gráfica (.png)</button>
+        <input type="file" id="file-import" accept=".json,application/json" class="hidden" aria-label="Cargar modelo desde archivo JSON">
+      </div>
+    </div>
+
+    <div class="block">
+      <h2>Leyenda</h2>
+      <div class="legend">
+        <div class="legend-row"><span class="swatch sw-region"></span> Región factible</div>
+        <div class="legend-row"><span class="swatch sw-halfplane"></span> Semiplano de cada restricción (flecha = lado permitido)</div>
+        <div class="legend-row"><span class="swatch dot sw-vertex"></span> Vértice factible</div>
+        <div class="legend-row"><span class="swatch dot sw-reject"></span> Intersección descartada (no factible)</div>
+        <div class="legend-row"><span class="swatch dot sw-opt"></span> Punto óptimo</div>
+        <div class="legend-row"><span class="swatch sw-iso"></span> Recta de Z en el óptimo</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= ZONA CENTRAL: GRÁFICA + TABLAS ================= -->
+  <main>
+    <div class="canvas-wrap">
+      <svg id="plot" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="canvas-banner hidden" id="banner"></div>
+      <div class="cursor-readout" id="cursor-readout">x = —, y = —</div>
+    </div>
+
+    <section class="matrix-panel">
+      <div class="matrix-head">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="vertices" role="tab">Vértices y Z</button>
+          <button class="tab" data-tab="inter" role="tab">Intersecciones</button>
+          <button class="tab" data-tab="rectas" role="tab">Rectas límite</button>
+          <button class="tab" data-tab="proc" role="tab">Procedimiento</button>
+        </div>
+      <div class="plot-tools">
+        <label><input type="checkbox" id="opt-half" checked> Semiplanos</label>
+        <label><input type="checkbox" id="opt-reject" checked> Descartadas</label>
+        <button class="small-btn" id="btn-zoom-in" title="Acercar">＋</button>
+        <button class="small-btn" id="btn-zoom-out" title="Alejar">－</button>
+        <button class="small-btn" id="btn-fit" title="Ajustar la vista al modelo">⤢ Ajustar</button>
+      </div>
+      </div>
+      <div class="matrix-body" id="tab-body"></div>
+    </section>
+  </main>
+
+  <!-- ================= PANEL DERECHO: RESULTADOS ================= -->
+  <aside class="right">
+    <div class="block">
+      <h2>Resultado</h2>
+      <div id="result"></div>
+    </div>
+    <div class="block">
+      <h2>Situaciones especiales</h2>
+      <div id="special"></div>
+    </div>
+    <div class="block">
+      <h2>Estado del modelo</h2>
+      <div class="stat-grid">
+        <div class="stat-cell"><span class="stat-label">Restricciones</span><span class="stat-value" id="st-cons">0</span></div>
+        <div class="stat-cell"><span class="stat-label">Intersecciones</span><span class="stat-value" id="st-int">0</span></div>
+        <div class="stat-cell"><span class="stat-label">Vértices factibles</span><span class="stat-value" id="st-vert">0</span></div>
+        <div class="stat-cell"><span class="stat-label">Redundantes</span><span class="stat-value" id="st-red">0</span></div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script src="solver.js"></script>
+<script src="casos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
