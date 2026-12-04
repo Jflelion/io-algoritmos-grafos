@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modelo de Transporte · Programación Lineal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <h1>Modelo de Transporte · Programación Lineal</h1>
+      <span class="tag">Esquina Noroeste · Costo Mínimo · Vogel (VAM)</span>
+    </div>
+    <div class="header-right">
+      <a class="header-link" href="pruebas.html" target="_blank" title="Abrir las pruebas automáticas">✓ Pruebas del algoritmo</a>
+      <div class="header-course">Investigación de Operaciones · Ing. de Sistemas y Computación — UTP<br>Docente: Bibiana Patricia Arias Villada · <span id="cartouche-date"></span></div>
+    </div>
+  </header>
+
+  <!-- ================= PANEL IZQUIERDO: DATOS ================= -->
+  <aside class="left">
+    <div class="block">
+      <h2>Dimensiones</h2>
+      <div class="dim-row">
+        <div>
+          <label class="field-label" for="in-m">Orígenes (m)</label>
+          <input type="number" id="in-m" min="1" max="12" step="1" value="3">
+        </div>
+        <span class="dim-x">×</span>
+        <div>
+          <label class="field-label" for="in-n">Destinos (n)</label>
+          <input type="number" id="in-n" min="1" max="12" step="1" value="4">
+        </div>
+      </div>
+      <button class="full" id="btn-dims"><span class="tool-icon">▦</span> Aplicar dimensiones</button>
+      <div class="hint-line">Se conservan los valores ya escritos. Máximo 12 × 12.</div>
+      <label class="field-label spaced" for="in-unit">Unidad de costo</label>
+      <input type="text" id="in-unit" value="$" maxlength="16" autocomplete="off">
+      <div class="hint-line">Z se expresa en la misma unidad que la matriz de costos.</div>
+    </div>
+
+    <div class="block">
+      <h2>Modelo</h2>
+      <div class="tool-row">
+        <button class="primary" id="btn-solve"><span class="tool-icon">▶</span> Resolver los tres métodos</button>
+        <button class="danger-btn" id="btn-clear"><span class="tool-icon">⟲</span> Limpiar datos</button>
+      </div>
+      <label class="field-label spaced" for="example-select">Ejemplos y casos de prueba</label>
+      <div class="inline-form">
+        <select id="example-select"></select>
+        <button id="btn-load">Cargar</button>
+      </div>
+      <div class="tool-row tool-row-spaced">
+        <button id="btn-export"><span class="tool-icon">⭳</span> Descargar datos (.json)</button>
+        <button id="btn-import"><span class="tool-icon">⭱</span> Cargar datos (.json)</button>
+        <input type="file" id="file-import" accept=".json,application/json" class="hidden" aria-label="Cargar datos desde archivo JSON">
+      </div>
+    </div>
+
+    <div class="block">
+      <h2>Cómo leer las tablas</h2>
+      <div class="legend">
+        <div class="legend-row"><span class="mini-cell"><i>4</i><b>15</b></span> Costo cᵢⱼ (esquina) y asignación xᵢⱼ</div>
+        <div class="legend-row"><span class="mini-cell zero"><i>4</i><b>0</b></span> Variable básica con valor 0 (degeneración)</div>
+        <div class="legend-row"><span class="mini-cell sel"><i>4</i><b>15</b></span> Celda elegida en el paso actual</div>
+        <div class="legend-row"><span class="mini-cell out"><i>4</i><b></b></span> Fila o columna tachada</div>
+        <div class="legend-row"><span class="mini-cell dummy"><i>0</i><b></b></span> Origen o destino ficticio</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ================= ZONA CENTRAL ================= -->
+  <main>
+    <section class="data-panel">
+      <div class="panel-title">
+        <h2>Matriz de costos, oferta y demanda</h2>
+        <span class="balance-chip" id="balance-chip"></span>
+      </div>
+      <div class="data-scroll"><table class="editor" id="editor"></table></div>
+    </section>
+
+    <section class="matrix-panel">
+      <div class="matrix-head">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="pl" role="tab">Modelo PL</button>
+          <button class="tab" data-tab="nw" role="tab">Esquina Noroeste</button>
+          <button class="tab" data-tab="lc" role="tab">Costo Mínimo</button>
+          <button class="tab" data-tab="vam" role="tab">Vogel (VAM)</button>
+          <button class="tab" data-tab="cmp" role="tab">Comparación</button>
+          <button class="tab" data-tab="modi" role="tab">Optimización (MODI)</button>
+        </div>
+      </div>
+      <div class="matrix-body" id="tab-body"></div>
+    </section>
+  </main>
+
+  <!-- ================= PANEL DERECHO: RESULTADOS ================= -->
+  <aside class="right">
+    <div class="block">
+      <h2>Balance oferta / demanda</h2>
+      <div id="balance"></div>
+    </div>
+    <div class="block">
+      <h2>Resultado</h2>
+      <div id="result"></div>
+    </div>
+    <div class="block">
+      <h2>Estado del modelo</h2>
+      <div class="stat-grid">
+        <div class="stat-cell"><span class="stat-label">Orígenes</span><span class="stat-value" id="st-m">0</span></div>
+        <div class="stat-cell"><span class="stat-label">Destinos</span><span class="stat-value" id="st-n">0</span></div>
+        <div class="stat-cell"><span class="stat-label">Variables</span><span class="stat-value" id="st-vars">0</span></div>
+        <div class="stat-cell"><span class="stat-label">Básicas m+n−1</span><span class="stat-value" id="st-bas">0</span></div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script src="solver.js"></script>
+<script src="casos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

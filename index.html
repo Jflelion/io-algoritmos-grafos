@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Investigación de Operaciones · Menú de programas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="menu/menu.css">
+</head>
+<body>
+<header class="bar">
+  <button class="home" id="btn-home" title="Volver al menú (Esc)"><span class="dots"></span>Investigación de Operaciones</button>
+  <nav class="mod-tabs" id="mod-tabs" aria-label="Programas"></nav>
+  <div class="bar-right">
+    <a class="bar-link hidden" id="btn-tests" target="_blank" title="Pruebas automáticas del programa">✓ Pruebas</a>
+    <a class="bar-link hidden" id="btn-newtab" target="_blank" title="Abrir este programa solo, en otra pestaña">↗ Abrir aparte</a>
+  </div>
+</header>
+
+<main id="home" class="home-view">
+  <section class="hero">
+    <h1>Menú de programas</h1>
+    <p>Investigación de Operaciones · Ingeniería de Sistemas y Computación — UTP<br>Docente: Bibiana Patricia Arias Villada</p>
+    <p class="hint">Elija un programa. Puede cambiar entre ellos con las pestañas de arriba sin perder lo que lleva escrito. Para volver aquí pulse «Investigación de Operaciones» arriba a la izquierda. Atajo: teclas <kbd>1</kbd>–<kbd>9</kbd> en este menú.</p>
+  </section>
+  <div id="groups"></div>
+</main>
+
+<div id="frames" class="frames hidden"></div>
+
+<script src="menu/modulos.js"></script>
+<script src="menu/menu.js"></script>
+</body>
+</html>
